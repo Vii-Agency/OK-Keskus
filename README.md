@@ -81,6 +81,19 @@ scripts/        eelrenderdamine
 
 ## Avaldamine
 
+### Hostslim (või muu cPanel/FTP-majutus)
+
+1. Käivita `npm run build` (või kasuta valmis paketti) – tulemus on kaustas `dist/`.
+2. Logi Hostslimi juhtpaneeli ja ava **File Manager** (failihaldur) või ühenda FTP-ga (nt FileZilla).
+3. Ava domeeni okkeskus.ee veebikaust (tavaliselt `public_html` või `domains/okkeskus.ee/public_html`).
+4. Laadi üles **`dist` kausta sisu** (mitte kausta ennast): `index.html`, `assets/`, `.htaccess`, logod, ikoonid, `robots.txt`, `sitemap.xml`, `404.html`. Failihalduris on kõige mugavam laadida üles zip ja see seal lahti pakkida.
+5. Lülita juhtpaneelis domeenile sisse tasuta SSL-sertifikaat (Let's Encrypt), kui see pole juba aktiivne.
+6. Ava https://okkeskus.ee ja kontrolli, et `http://` ja `www.` suunatakse automaatselt `https://okkeskus.ee` aadressile.
+
+`.htaccess` (kaustas `public/`) suunab kõik päringud HTTPS-ile ja ilma www-ta domeenile, näitab 404-lehte ning seadistab tihendamise ja vahemälu. Failihalduris on see peidetud fail – vajadusel lülita sisse „Show hidden files“.
+
+### Muud variandid
+
 `dist/` kaust on valmis staatiline leht. Sobib iga staatilise majutusega:
 
 - **Netlify:** lohista `dist` kaust aadressile https://app.netlify.com/drop või ühenda Giti repo (ehituskäsk `npm run build`, kaust `dist`).
