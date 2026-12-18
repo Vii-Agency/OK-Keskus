@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="et">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Pealkiri, kirjeldus, canonical, Open Graph ja JSON-LD lisatakse ehitamisel
+         failist src/data/site.js (vt vite.config.js). -->
+    <!--seo-head-->
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Ilma JavaScriptita kuvatakse ka animatsiooniga ilmuv sisu kohe -->
+    <noscript><style>[style*="opacity:0.001"],[style*="translateY(105%)"]{opacity:1!important;transform:none!important}</style></noscript>
+  </head>
+  <body>
+    <div id="root"><!--app-html--></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

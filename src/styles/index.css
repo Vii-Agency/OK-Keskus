@@ -1,0 +1,185 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 84px;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+    font-feature-settings: 'ss01', 'cv11';
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: rgba(47, 168, 111, 0.22);
+  }
+  :focus-visible {
+    outline: 2px solid #168bff;
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+@layer components {
+  .container-site {
+    @apply mx-auto w-full max-w-site px-5 sm:px-8;
+  }
+  .eyebrow {
+    @apply inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-brand-600;
+  }
+  .eyebrow::before {
+    content: '';
+    @apply inline-block h-px w-6 bg-current;
+  }
+  .eyebrow-dark {
+    @apply text-brand-300;
+  }
+  .h-section {
+    @apply text-[clamp(2rem,4.6vw,3.6rem)] font-extrabold leading-[1.04] tracking-tightest text-ink;
+  }
+  .lead {
+    @apply text-[1.0625rem] leading-relaxed text-ink-soft sm:text-lg;
+  }
+
+  .btn {
+    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-6 py-3.5 text-[0.95rem] font-semibold transition-all duration-300 will-change-transform active:scale-[0.98];
+  }
+  .btn-primary {
+    @apply bg-brand text-white shadow-[0_10px_30px_-10px_rgba(47,168,111,0.8)] hover:-translate-y-0.5 hover:bg-brand-600 hover:shadow-[0_16px_40px_-12px_rgba(47,168,111,0.9)];
+  }
+  .btn-ghost-dark {
+    @apply border border-white/20 bg-white/5 text-white backdrop-blur hover:-translate-y-0.5 hover:border-white/40 hover:bg-white/10;
+  }
+  .btn-ghost {
+    @apply border border-navy/15 bg-white text-ink hover:-translate-y-0.5 hover:border-brand/40 hover:text-brand-700;
+  }
+  /* läikiv triip nupul hõljumisel */
+  .btn-shine::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 0.7s ease;
+  }
+  .btn-shine:hover::after {
+    transform: translateX(120%);
+  }
+
+  .bg-blueprint {
+    background-image:
+      linear-gradient(rgba(142, 221, 181, 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(142, 221, 181, 0.07) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  .bg-blueprint-light {
+    background-image:
+      linear-gradient(rgba(11, 24, 48, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(11, 24, 48, 0.05) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  .corner-ticks {
+    position: relative;
+  }
+  .corner-ticks::before,
+  .corner-ticks::after {
+    content: '';
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-color: currentColor;
+    pointer-events: none;
+  }
+  .corner-ticks::before {
+    top: -1px;
+    left: -1px;
+    border-top: 1.5px solid;
+    border-left: 1.5px solid;
+  }
+  .corner-ticks::after {
+    bottom: -1px;
+    right: -1px;
+    border-bottom: 1.5px solid;
+    border-right: 1.5px solid;
+  }
+}
+
+@layer utilities {
+  .animate-dash {
+    animation: dash 1.2s linear infinite;
+  }
+  .animate-pulse-soft {
+    animation: pulse-soft 2.4s ease-in-out infinite;
+  }
+  .animate-grid-drift {
+    animation: grid-drift 24s linear infinite;
+  }
+  .animate-sweep {
+    animation: sweep 7s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes dash {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+@keyframes pulse-soft {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+@keyframes grid-drift {
+  to {
+    background-position: 44px 44px;
+  }
+}
+@keyframes sweep {
+  0% {
+    transform: translateY(-10%);
+    opacity: 0;
+  }
+  10%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(110%);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
