@@ -1,0 +1,66 @@
+# Ehitab lehe ja avaldab selle GitHub Pagesis iga main-harusse tehtud push'i järel.
+# Aadress: https://<omanik>.github.io/<repo>/  (nt https://vii-agency.github.io/OK-Keskus/)
+#
+# Eeldus: Settings → Pages → Build and deployment → Source = „GitHub Actions“.
+# HostSlimi (okkeskus.ee) versioon ehitatakse eraldi käsuga `npm run build`
+# ilma lisamuutujateta – see workflow seda ei mõjuta.
+
+name: Avalda GitHub Pagesis
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Korraga üks avaldamine; pooleliolevat avaldamist ei katkestata.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Ehita
+    runs-on: ubuntu-latest
+    steps:
+      - name: Laadi kood
+        uses: actions/checkout@v5
+
+      - name: Seadista Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Paigalda sõltuvused
+        run: npm ci
+
+      - name: Ehita leht GitHub Pagesi jaoks
+        run: npm run build
+        env:
+          DEPLOY_TARGET: github-pages
+          BASE_PATH: /${{ github.event.repository.name }}/
+
+      - name: Seadista Pages
+        uses: actions/configure-pages@v5
+
+      - name: Laadi dist-kaust üles
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    name: Avalda
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Avalda GitHub Pagesis
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -6,6 +6,20 @@ import { services, servicesMeta } from './src/data/services.js';
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const hasUrl = !isPlaceholder(site.siteUrl);
 const base = hasUrl ? site.siteUrl.replace(/\/$/, '') : '';
+
+// ── Avaldamise sihtkoht ──────────────────────────────────────
+// Vaikimisi (HostSlim / põhidomeen): suhtelised teed './' – leht töötab domeeni
+// juurkaustas ja ka mis tahes alamkaustas.
+// GitHub Pages: workflow määrab DEPLOY_TARGET=github-pages ja BASE_PATH=/<repo>/.
+// Siis lisatakse lehele ka noindex, et eelvaade ei konkureeriks okkeskus.ee-ga.
+const DEPLOY_TARGET = process.env.DEPLOY_TARGET || 'production';
+const IS_PAGES = DEPLOY_TARGET === 'github-pages';
+const BASE_PATH = normalizeBase(process.env.BASE_PATH || './');
+
+function normalizeBase(b) {
+  if (b === './' || b === '.') return './';
+  return `/${b.replace(/^\/+|\/+$/g, '')}/`.replace(/^\/\/$/, '/');
+}
 const real = (v) => (isPlaceholder(v) ? undefined : v);
 
 /** schema.org andmed – ainult päris (mitte kohatäitja) väärtustega. */
@@ -52,7 +66,7 @@ function seoHead() {
     `<title>${esc(t.title)}</title>`,
     `<meta name="description" content="${esc(t.description)}" />`,
     `<meta name="theme-color" content="${t.themeColor}" />`,
-    `<meta name="robots" content="index, follow" />`,
+    `<meta name="robots" content="${IS_PAGES ? 'noindex, nofollow' : 'index, follow'}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:locale" content="${t.locale}" />`,
     `<meta property="og:site_name" content="${esc(site.name)}" />`,
@@ -76,6 +90,18 @@ function seoHead() {
   return lines.join('\n    ');
 }
 
+/** 404-leht. Teed sõltuvad BASE_PATH-ist (404 kuvatakse suvalisel aadressil). */
+function notFoundPage() {
+  const root = BASE_PATH === './' ? '/' : BASE_PATH;
+  return `<!doctype html>
+<html lang="et">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Lehte ei leitud | ${esc(site.name)}</title><link rel="icon" href="${root}favicon.png" type="image/png">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0B1830;color:#fff;font-family:system-ui,sans-serif;text-align:center;padding:24px;background-image:linear-gradient(rgba(142,221,181,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(142,221,181,.07) 1px,transparent 1px);background-size:44px 44px}p{color:#94a3b8}code{color:#8EDDB5;letter-spacing:.2em}a{display:inline-block;margin-top:20px;background:#1E8753;color:#fff;padding:14px 24px;border-radius:999px;text-decoration:none;font-weight:600}</style></head>
+<body><main><code>VIGA 404</code><h1 style="font-size:40px;letter-spacing:-.03em;margin:12px 0">Lehte ei leitud.</h1><p>Otsitud lehte ei ole olemas või see on teisaldatud.</p><a href="${root}">Tagasi avalehele</a></main></body>
+</html>
+`;
+}
+
 function seoPlugin() {
   return {
     name: 'seo-from-site-data',
@@ -84,12 +110,15 @@ function seoPlugin() {
       // Põhifondi eellaadimine (kiirem esmane kuvamine)
       const font = ctx?.bundle && Object.keys(ctx.bundle).find((f) => f.includes('manrope-latin-wght'));
       if (font) {
-        out = out.replace('</head>', `  <link rel="preload" href="./${font}" as="font" type="font/woff2" crossorigin />\n  </head>`);
+        out = out.replace('</head>', `  <link rel="preload" href="${BASE_PATH}${font}" as="font" type="font/woff2" crossorigin />\n  </head>`);
       }
       return out;
     },
     generateBundle() {
       if (this.environment?.config?.build?.ssr) return;
+      this.emitFile({ type: 'asset', fileName: '404.html', source: notFoundPage() });
+      // GitHub Pagesi eelvaatel pole robots.txt-d ega sitemap.xml-i vaja (noindex).
+      if (IS_PAGES) return;
       const robots = [
         'User-agent: *',
         'Allow: /',
@@ -125,8 +154,7 @@ function seoPlugin() {
 
 export default defineConfig({
   plugins: [react(), seoPlugin()],
-  // Suhtelised teed: leht töötab ka alamkaustas (nt GitHub Pages).
-  base: './',
+  base: BASE_PATH,
   build: {
     target: 'es2019',
   },

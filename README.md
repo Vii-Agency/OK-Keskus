@@ -61,7 +61,7 @@ src/
   data/         ettevõtte andmed, teenused ja tekstid  ← siin toimub sisu muutmine
   sections/     lehe sektsioonid
   styles/       Tailwindi baas, fondid, animatsioonid
-public/         favicon, OG-pilt, 404.html
+public/         logo, favicon, OG-pilt, .htaccess (404-leht luuakse ehitamisel)
 scripts/        eelrenderdamine
 ```
 
@@ -91,6 +91,24 @@ scripts/        eelrenderdamine
 6. Ava https://okkeskus.ee ja kontrolli, et `http://` ja `www.` suunatakse automaatselt `https://okkeskus.ee` aadressile.
 
 `.htaccess` (kaustas `public/`) suunab kõik päringud HTTPS-ile ja ilma www-ta domeenile, näitab 404-lehte ning seadistab tihendamise ja vahemälu. Failihalduris on see peidetud fail – vajadusel lülita sisse „Show hidden files“.
+
+### GitHub Pages (eelvaade)
+
+Fail `.github/workflows/deploy-pages.yml` ehitab ja avaldab lehe iga `main`-harusse tehtud push'i järel aadressil **https://vii-agency.github.io/OK-Keskus/**. Käsitsi saab avaldamise käivitada vahekaardilt Actions → „Avalda GitHub Pagesis“ → Run workflow.
+
+Ühekordne seadistus GitHubis:
+1. Settings → Pages → Build and deployment → **Source: GitHub Actions**.
+2. Privaatse repo puhul on GitHub Pagesi jaoks vaja tasulist paketti (GitHub Team/Pro); tasuta paketis peab repo olema avalik.
+
+Pagesi versioon ehitatakse muutujatega `DEPLOY_TARGET=github-pages` ja `BASE_PATH=/OK-Keskus/`. Siis viitavad kõik failid alamkaustale `/OK-Keskus/` ja lehele lisatakse `noindex`, et eelvaade ei konkureeriks otsingus okkeskus.ee-ga. robots.txt ja sitemap.xml jäetakse sel juhul välja.
+
+### Base path ja sihtkohad
+
+| Sihtkoht | Käsk | Base path |
+| --- | --- | --- |
+| HostSlim / okkeskus.ee | `npm run build` | `./` (suhteline, töötab juur- ja alamkaustas) |
+| GitHub Pages | workflow teeb ise | `/OK-Keskus/` |
+| Muu alamkaust | `BASE_PATH=/kaust/ npm run build` | `/kaust/` |
 
 ### Muud variandid
 
